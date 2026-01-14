@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Ingeniería Biomédica</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        h1 i {
+            font-size: 1.2em;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .search-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-box button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-box button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .search-results {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .menu-item {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            transition: all 0.4s;
+        }
+
+        .menu-item:hover::before {
+            left: 0;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .menu-item i {
+            font-size: 3em;
+            color: #667eea;
+            margin-bottom: 15px;
+            display: block;
+            position: relative;
+            z-index: 1;
+        }
+
+        .menu-item h3 {
+            color: #333;
+            font-size: 1.4em;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .menu-item p {
+            color: #666;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        .content-area {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .content-area.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .content-area h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .equipment-list, .maintenance-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .equipment-card, .maintenance-card {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .equipment-card:hover, .maintenance-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .equipment-card h4, .maintenance-card h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .equipment-card p, .maintenance-card p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            margin-top: 10px;
+        }
+
+        .status.operational {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.maintenance {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.out-of-service {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .back-button {
+            padding: 12px 25px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-button:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .document-list {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .document-list li {
+            padding: 15px;
+            background: #f8f9fa;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .document-list li:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .document-list i {
+            color: #667eea;
+            font-size: 1.5em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+        }
+
+        .quick-guide-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .guide-card {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-top: 4px solid #667eea;
+        }
+
+        .guide-card h4 {
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .guide-card ol {
+            padding-left: 20px;
+            color: #666;
+        }
+
+        .guide-card li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-heartbeat"></i>Portal de Ingeniería Biomédica</h1>
+            <p class="subtitle">Sistema de Gestión de Equipos Médicos y Mantenimiento</p>
+        </header>
+
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Buscar equipos, manuales, procedimientos... (IA habilitada)">
+                <button onclick="searchWithAI()"><i class="fas fa-robot"></i> Buscar con IA</button>
+            </div>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+
+        <div id="mainMenu" class="menu-grid">
+            <div class="menu-item" onclick="showContent('equipos')">
+                <i class="fas fa-hospital"></i>
+                <h3>Desfibrilador</h3>
+                <p>Informacion del equipo</p>
+            </div>
+
+            <div class="menu-item" onclick="showContent('guias')">
+                <i class="fas fa-book-medical"></i>
+                <h3>Guía Rápida</h3>
+                <p>Procedimientos de emergencia y guías de uso rápido de equipos</p>
+            </div>
+
+            <div class="menu-item" onclick="showContent('tecnica')">
+                <i class="fas fa-cogs"></i>
+                <h3>Información Técnica</h3>
+                <p>Especificaciones técnicas, diagramas y datos de calibración</p>
+            </div>
+
+            <div class="menu-item" onclick="showContent('manuales-servicio')">
+                <i class="fas fa-tools"></i>
+                <h3>Manual de Servicio</h3>
+                <p>Documentación técnica para mantenimiento y reparación</p>
+            </div>
+
+            <div class="menu-item" onclick="showContent('manuales-usuario')">
+                <i class="fas fa-user-md"></i>
+                <h3>Manual de Usuario</h3>
+                <p>Guías de operación para personal médico y técnico</p>
+            </div>
+
+            <div class="menu-item" onclick="showContent('mantenimientos')">
+                <i class="fas fa-calendar-check"></i>
+                <h3>Mantenimiento</h3>
+                <p>Programación, historial y registro de mantenimientos</p>
+            </div>
+
+            <div class="menu-item" onclick="showContent('reportes')">
+                <i class="fas fa-chart-line"></i>
+                <h3>Reportes y Estadísticas</h3>
+                <p>Análisis de disponibilidad, fallos y métricas operacionales</p>
+            </div>
+
+            <div class="menu-item" onclick="showContent('calibracion')">
+                <i class="fas fa-balance-scale"></i>
+                <h3>Calibración</h3>
+                <p>Programas de calibración y certificados de equipos</p>
+            </div>
+
+            <div class="menu-item" onclick="showContent('capacitacion')">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <h3>Capacitación</h3>
+                <p>Materiales de formación y certificaciones del personal</p>
+            </div>
+        </div>
+
+        <!-- Contenido: Equipos del Hospital -->
+        <div id="equipos" class="content-area">
+            <button class="back-button" onclick="showMenu()"><i class="fas fa-arrow-left"></i> Volver al Menú</button>
+            <h2><i class="fas fa-hospital"></i> Equipos del Hospital</h2>
+            <div class="equipment-list">
+                <div class="equipment-card">
+                    <h4>Ventilador Mecánico - VM-2500</h4>
+                    <p><strong>Ubicación:</strong> UCI - Cama 3</p>
+                    <p><strong>Serie:</strong> VM2500-2024-089</p>
+                    <span class="status operational">Operacional</span>
+                </div>
+                <div class="equipment-card">
+                    <h4>Monitor de Signos Vitales</h4>
+                    <p><strong>Ubicación:</strong> Urgencias - Sala 2</p>
+                    <p><strong>Serie:</strong> MSV-2023-456</p>
+                    <span class="status operational">Operacional</span>
+                </div>
+                <div class="equipment-card">
+                    <h4>Bomba de Infusión</h4>
+                    <p><strong>Ubicación:</strong> Pediatría - Habitación 205</p>
+                    <p><strong>Serie:</strong> BI-2024-321</p>
+                    <span class="status maintenance">En Mantenimiento</span>
+                </div>
+                <div class="equipment-card">
+                    <h4>Desfibrilador DEA</h4>
+                    <p><strong>Ubicación:</strong> Pasillo Principal</p>
+                    <p><strong>Serie:</strong> DEA-2023-012</p>
+                    <span class="status operational">Operacional</span>
+                </div>
+                <div class="equipment-card">
+                    <h4>Rayos X Portátil</h4>
+                    <p><strong>Ubicación:</strong> Radiología</p>
+                    <p><strong>Serie:</strong> RXP-2022-567</p>
+                    <span class="status out-of-service">Fuera de Servicio</span>
+                </div>
+                <div class="equipment-card">
+                    <h4>Ecógrafo Doppler</h4>
+                    <p><strong>Ubicación:</strong> Ginecología</p>
+                    <p><strong>Serie:</strong> ED-2024-789</p>
+                    <span class="status operational">Operacional</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenido: Guías Rápidas -->
+        <div id="guias" class="content-area">
+            <button class="back-button" onclick="showMenu()"><i class="fas fa-arrow-left"></i> Volver al Menú</button>
+            <h2><i class="fas fa-book-medical"></i> Guías Rápidas</h2>
+            <div class="quick-guide-grid">
+                <div class="guide-card">
+                    <h4><i class="fas fa-heartbeat"></i> Desfibrilador de Emergencia</h4>
+                    <ol>
+                        <li>Encienda el equipo presionando el botón verde</li>
+                        <li>Coloque los parches en el pecho del paciente</li>
+                        <li>Siga las instrucciones de voz del equipo</li>
+                        <li>No toque al paciente durante análisis</li>
+                        <li>Presione el botón de descarga cuando se indique</li>
+                    </ol>
+                </div>
+                <div class="guide-card">
+                    <h4><i class="fas fa-wind"></i> Ventilador Mecánico - Inicio Rápido</h4>
+                    <ol>
+                        <li>Conecte el equipo a la toma de oxígeno</li>
+                        <li>Verifique la presión del sistema (40-60 PSI)</li>
+                        <li>Configure el modo ventilatorio</li>
+                        <li>Ajuste volumen tidal según peso del paciente</li>
+                        <li>Configure alarmas de presión y volumen</li>
+                    </ol>
+                </div>
+                <div class="guide-card">
+                    <h4><i class="fas fa-syringe"></i> Bomba de Infusión</h4>
+                    <ol>
+                        <li>Inserte el set de infusión en el carrusel</li>
+                        <li>Purgue el aire del sistema</li>
+                        <li>Configure la velocidad de infusión (ml/h)</li>
+                        <li>Programe el volumen total a infundir</li>
+                        <li>Verifique las alarmas antes de iniciar</li>
+                    </ol>
+                </div>
+                <div class="guide-card">
+                    <h4><i class="fas fa-tv"></i> Monitor de Signos Vitales</h4>
+                    <ol>
+                        <li>Conecte los electrodos ECG al paciente</li>
+                        <li>Coloque el sensor de SpO2 en el dedo</li>
+                        <li>Ajuste el brazalete de presión arterial</li>
+                        <li>Configure los límites de alarma</li>
+                        <li>Verifique la calidad de las señales</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenido: Información Técnica -->
+        <div id="tecnica" class="content-area">
+            <button class="back-button" onclick="showMenu()"><i class="fas fa-arrow-left"></i> Volver al Menú</button>
+            <h2><i class="fas fa-cogs"></i> Información Técnica</h2>
+            <ul class="document-list">
+                <li><i class="fas fa-file-pdf"></i> <strong>Especificaciones Ventilador VM-2500</strong> - Parámetros técnicos completos</li>
+                <li><i class="fas fa-file-pdf"></i> <strong>Diagramas de Flujo - Sistema de Oxígeno</strong> - Esquemas de distribución</li>
+                <li><i class="fas fa-file-pdf"></i> <strong>Calibración de Monitores</strong> - Procedimientos y tolerancias</li>
+                <li><i class="fas fa-file-pdf"></i> <strong>Especificaciones Eléctricas</strong> - Requerimientos de energía</li>
+                <li><i class="fas fa-file-pdf"></i> <strong>Protocolos de Seguridad Eléctrica</strong> - Normativa IEC 60601</li>
+                <li><i class="fas fa-file-pdf"></i> <strong>Análisis de Riesgos - Equipos Críticos</strong> - Evaluación FMEA</li>
+            </ul>
+        </div>
+
+        <!-- Contenido: Manuales de Servicio -->
+        <div id="manuales-servicio" class="content-area">
+            <button class="back-button" onclick="showMenu()"><i class="fas fa-arrow-left"></i> Volver al Menú</button>
+            <h2><i class="fas fa-tools"></i> Manuales de Servicio</h2>
+            <ul class="document-list">
+                <li><i class="fas fa-wrench"></i> <strong>Manual de Servicio - Ventilador VM-2500</strong> - Reparación y mantenimiento</li>
+                <li><i class="fas fa-wrench"></i> <strong>Manual de Servicio - Monitor MSV-3000</strong> - Guía técnica completa</li>
+                <li><i class="fas fa-wrench"></i> <strong>Manual de Servicio - Bombas de Infusión</strong> - Todos los modelos</li>
+                <li><i class="fas fa-wrench"></i> <strong>Manual de Servicio - Desfibriladores</strong> - Mantenimiento preventivo</li>
+                <li><i class="fas fa-wrench"></i> <strong>Manual de Servicio - Equipo de Rayos X</strong> - Calibración y ajustes</li>
+                <li><i class="fas fa-wrench"></i> <strong>Manual de Servicio - Ecógrafos</strong> - Diagnóstico y reparación</li>
+            </ul>
+        </div>
+
+        <!-- Contenido: Manuales de Usuario -->
+        <div id="manuales-usuario" class="content-area">
+            <button class="back-button" onclick="showMenu()"><i class="fas fa-arrow-left"></i> Volver al Menú</button>
+            <h2><i class="fas fa-user-md"></i> Manuales de Usuario</h2>
+            <ul class="document-list">
+                <li><i class="fas fa-book"></i> <strong>Manual de Usuario - Ventilador Mecánico</strong> - Operación básica</li>
+                <li><i class="fas fa-book"></i> <strong>Manual de Usuario - Monitor de Signos Vitales</strong> - Guía de uso</li>
+                <li><i class="fas fa-book"></i> <strong>Manual de Usuario - Bomba de Infusión</strong> - Programación y uso</li>
+                <li><i class="fas fa-book"></i> <strong>Manual de Usuario - Desfibrilador</strong> - Operación de emergencia</li>
+                <li><i class="fas fa-book"></i> <strong>Manual de Usuario - Electrocardiógrafo</strong> - Toma de estudios</li>
+                <li><i class="fas fa-book"></i> <strong>Manual de Usuario - Oxímetro de Pulso</strong> - Monitoreo continuo</li>
+            </ul>
+        </div>
+
+        <!-- Contenido: Mantenimientos -->
+        <div id="mantenimientos" class="content-area">
+            <button class="back-button" onclick="showMenu()"><i class="fas fa-arrow-left"></i> Volver al Menú</button>
+            <h2><i class="fas fa-calendar-check"></i> Programación de Mantenimientos</h2>
+            <div class="maintenance-list">
+                <div class="maintenance-card">
+                    <h4>Ventilador VM-2500-089</h4>
+                    <p><strong>Tipo:</strong> Mantenimiento Preventivo</p>
+                    <p><strong>Programado:</strong> 20 de Enero 2026</p>
+                    <p><strong>Técnico:</strong> Ing. Juan Pérez</p>
+                    <span class="status operational">Programado</span>
+                </div>
+                <div class="maintenance-card">
+                    <h4>Bomba de Infusión BI-321</h4>
+                    <p><strong>Tipo:</strong> Mantenimiento Correctivo</p>
+                    <p><strong>Programado:</strong> 15 de Enero 2026</p>
+                    <p><strong>Técnico:</strong> Ing. María López</p>
+                    <span class="status maintenance">En Proceso</span>
+                </div>
+                <div class="maintenance-card">
+                    <h4>Monitor MSV-456</h4>
+                    <p><strong>Tipo:</strong> Calibración Anual</p>
+                    <p><strong>Programado:</strong> 25 de Enero 2026</p>
+                    <p><strong>Técnico:</strong> Ing. Carlos Ruiz</p>
+                    <span class="status operational">Programado</span>
+                </div>
+                <div class="maintenance-card">
+                    <h4>Desfibrilador DEA-012</h4>
+                    <p><strong>Tipo:</strong> Inspección Mensual</p>
+                    <p><strong>Programado:</strong> 18 de Enero 2026</p>
+                    <p><strong>Técnico:</strong> Ing. Ana García</p>
+                    <span class="status operational">Programado</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenido: Reportes -->
+        <div id="reportes" class="content-area">
+            <button class="back-button" onclick="showMenu()"><i class="fas fa-arrow-left"></i> Volver al Menú</button>
+            <h2><i class="fas fa-chart-line"></i> Reportes y Estadísticas</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>156</h3>
+                    <p>Equipos Totales</p>
+                </div>
+                <div class="stat-card">
+                    <h3>142</h3>
+                    <p>Operacionales</p>
+                </div>
+                <div class="stat-card">
+                    <h3>8</h3>
+                    <p>En Mantenimiento</p>
+                </div>
+                <div class="stat-card">
+                    <h3>6</h3>
+                    <p>Fuera de Servicio</p>
+                </div>
+                <div class="stat-card">
+                    <h3>91%</h3>
+                    <p>Disponibilidad</p>
+                </div>
+                <div class="stat-card">
+                    <h3>23</h3>
+                    <p>Mantenimientos Este Mes</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenido: Calibración -->
+        <div id="calibracion" class="content-area">
+            <button class="back-button" onclick="showMenu()"><i class="fas fa-arrow-left"></i> Volver al Menú</button>
+            <h2><i class="fas fa-balance-scale"></i> Programa de Calibración</h2>
+            <ul class="document-list">
+                <li><i class="fas fa-certificate"></i> <strong>Certificado Calibración - Ventilador VM-2500-089</strong> - Válido hasta: 15/06/2026</li>
+                <li><i class="fas fa-certificate"></i> <strong>Certificado Calibración - Monitor MSV-456</strong> - Válido hasta: 22/08/2026</li>
+                <li><i class="fas fa-certificate"></i> <strong>Certificado Calibración - Bomba BI-321</strong> - Válido hasta: 10/04/2026</li>
+                <li><i class="fas fa-file-alt"></i> <strong>Procedimiento de Calibración - Monitores</strong> - Protocolo interno</li>
+                <li><i class="fas fa-file-alt"></i> <strong>Procedimiento de Calibración - Ventiladores</strong> - Protocolo interno</li>
+                <li><i class="fas fa-file-alt"></i> <strong>Cronograma Anual de Calibraciones 2026</strong> - Planificación completa</li>
+            </ul>
+        </div>
+
+        <!-- Contenido: Capacitación -->
+        <div id="capacitacion" class="content-area">
+            <button class="back-button" onclick="showMenu()"><i class="fas fa-arrow-left"></i> Volver al Menú</button>
+            <h2><i class="fas fa-chalkboard-teacher"></i> Capacitación y Formación</h2>
+            <ul class="document-list">
+                <li><i class="fas fa-video"></i> <strong>Video: Uso Seguro de Ventiladores Mecánicos</strong> - Duración: 45 min</li>
+                <li><i class="fas fa-video"></i> <strong>Video: Mantenimiento Básico de Monitores</strong> - Duración: 30 min</li>
+                <li><i class="fas fa-file-powerpoint"></i> <strong>Presentación: Seguridad Eléctrica en Equipos Médicos</strong> - Material de curso</li>
+                <li><i class="fas fa-file-powerpoint"></i> <strong>Presentación: Normativa IEC 60601</strong> - Curso completo</li>
+                <li><i class="fas fa-clipboard-check"></i> <strong>Evaluación: Conocimientos Básicos de Bioingeniería</strong> - Test online</li>
+                <li><i class="fas fa-certificate"></i> <strong>Certificados
